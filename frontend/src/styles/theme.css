@@ -1,0 +1,33 @@
+
+:root {
+  font-family: Inter, Arial, sans-serif;
+
+  color: #cbd5e1;
+  background: #090D14;
+
+  --bg-main: #090D14;
+  --bg-sidebar: #111827;
+  --bg-card: #1A2433;
+  --border: #273449;
+
+  --text-primary: #cbd5e1;
+  --text-secondary: #8492a6;
+
+  --accent: #52647B;
+  --ai-accent: #655D79;
+
+  --success: #647d70;
+  --warning: #92774f;
+  --danger: #865b62;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background: var(--bg-main);
+}

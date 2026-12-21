@@ -1,10 +1,21 @@
+
 @import "tailwindcss";
+@import "./styles/theme.css";
 
 * {
   box-sizing: border-box;
 }
 
-body {
+html,
+body,
+#root {
+  width: 100%;
+  min-height: 100%;
   margin: 0;
-  font-family: Arial, Helvetica, sans-serif;
+}
+
+body {
+  background: var(--bg-main);
+  color: var(--text-primary);
+  font-family: Inter, Arial, sans-serif;
 }
