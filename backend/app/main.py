@@ -1,10 +1,11 @@
 
-from fastapi import FastAPI, Depends
+from fastapi import FastAPI, Depends, Query
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
 
 from app.services.network_monitor import get_network_stats
 from app.services.bandwidth_monitor import get_bandwidth_usage
+from app.services.history_service import get_bandwidth_history
 from app.database.connection import get_db
 from app.models.network_measurement import NetworkMeasurement
 
@@ -59,3 +60,17 @@ def network_bandwidth(db: Session = Depends(get_db)):
     db.commit()
 
     return bandwidth_data
+
+
+@app.get("/network/history")
+def network_history(
+    limit: int = Query(default=100, ge=1, le=1000),
+    db: Session = Depends(get_db),
+):
+    history = get_bandwidth_history(db, limit)
+
+    return {
+        "status": "success",
+        "total_records": len(history),
+        "measurements": history,
+    }
