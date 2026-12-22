@@ -1,22 +1,52 @@
 
+import { useEffect, useState } from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 import DashboardLayout from "./layouts/DashboardLayout";
 import Dashboard from "./pages/Dashboard";
 import SectionPage from "./pages/SectionPage";
+import api from "./services/api";
 
 function App() {
+  const [backendStatus, setBackendStatus] = useState("Checking...");
+
+  useEffect(() => {
+    api.get("/health")
+      .then((response) => {
+        if (response.data.status === "healthy") {
+          setBackendStatus("Connected");
+        } else {
+          setBackendStatus("Unexpected response");
+        }
+      })
+      .catch(() => {
+        setBackendStatus("Disconnected");
+      });
+  }, []);
+
   return (
     <BrowserRouter>
+      <div style={{
+        position: "fixed",
+        bottom: "10px",
+        right: "10px",
+        zIndex: 9999,
+        background: "#1A2433",
+        color: "#cbd5e1",
+        padding: "8px 14px",
+        border: "1px solid #273449",
+        borderRadius: "8px",
+        fontSize: "12px"
+      }}>
+        Backend: {backendStatus}
+      </div>
+
       <Routes>
-        <Route
-          path="/"
-          element={
-            <DashboardLayout>
-              <Dashboard />
-            </DashboardLayout>
-          }
-        />
+        <Route path="/" element={
+          <DashboardLayout>
+            <Dashboard />
+          </DashboardLayout>
+        } />
 
         <Route path="/monitoring" element={
           <DashboardLayout>
