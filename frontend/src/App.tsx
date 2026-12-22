@@ -7,6 +7,7 @@ import Dashboard from "./pages/Dashboard";
 import SectionPage from "./pages/SectionPage";
 import api from "./services/api";
 import LiveMonitoring from "./pages/LiveMonitoring";
+import HistoricalAnalytics from "./pages/HistoricalAnalytics";
 function App() {
   const [backendStatus, setBackendStatus] = useState("Checking...");
 
@@ -57,11 +58,11 @@ function App() {
   }
 />
 
-        <Route path="/analytics" element={
-          <DashboardLayout>
-            <SectionPage title="Traffic Analytics" description="Analyze network traffic patterns and application usage." />
-          </DashboardLayout>
-        } />
+       <Route path="/analytics" element={
+  <DashboardLayout>
+    <HistoricalAnalytics />
+  </DashboardLayout>
+} />
 
         <Route path="/predictions" element={
           <DashboardLayout>
