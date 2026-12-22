@@ -3,7 +3,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.services.network_monitor import get_network_stats
-
+from app.services.bandwidth_monitor import get_bandwidth_usage
 app = FastAPI(
     title="NetPredict X API",
     description="Backend services for predictive network intelligence and adaptive QoS optimization.",
@@ -38,3 +38,7 @@ def health_check():
 @app.get("/network/stats")
 def network_stats():
     return get_network_stats()
+
+@app.get("/network/bandwidth")
+def network_bandwidth():
+    return get_bandwidth_usage()
