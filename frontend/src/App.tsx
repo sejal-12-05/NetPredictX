@@ -6,7 +6,7 @@ import DashboardLayout from "./layouts/DashboardLayout";
 import Dashboard from "./pages/Dashboard";
 import SectionPage from "./pages/SectionPage";
 import api from "./services/api";
-
+import LiveMonitoring from "./pages/LiveMonitoring";
 function App() {
   const [backendStatus, setBackendStatus] = useState("Checking...");
 
@@ -48,11 +48,14 @@ function App() {
           </DashboardLayout>
         } />
 
-        <Route path="/monitoring" element={
-          <DashboardLayout>
-            <SectionPage title="Live Monitoring" description="Monitor network performance and live metrics." />
-          </DashboardLayout>
-        } />
+        <Route
+  path="/monitoring"
+  element={
+    <DashboardLayout>
+      <LiveMonitoring />
+    </DashboardLayout>
+  }
+/>
 
         <Route path="/analytics" element={
           <DashboardLayout>
