@@ -1,5 +1,15 @@
 
 import { useEffect, useState } from "react";
+import {
+  ResponsiveContainer,
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+} from "recharts";
+
 import api from "../services/api";
 
 interface NetworkInterface {
@@ -14,8 +24,15 @@ interface BandwidthResponse {
   interfaces: NetworkInterface[];
 }
 
+interface BandwidthHistory {
+  time: string;
+  upload: number;
+  download: number;
+}
+
 function LiveMonitoring() {
   const [data, setData] = useState<BandwidthResponse | null>(null);
+  const [history, setHistory] = useState<BandwidthHistory[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -29,9 +46,36 @@ function LiveMonitoring() {
         );
 
         if (active) {
-          setData(response.data);
+          const newData = response.data;
+
+          setData(newData);
           setError("");
           setLoading(false);
+
+          const activeInterfaces = newData.interfaces.filter(
+            (item) =>
+              item.upload_mbps > 0 || item.download_mbps > 0
+          );
+
+          const upload = activeInterfaces.reduce(
+            (sum, item) => sum + item.upload_mbps,
+            0
+          );
+
+          const download = activeInterfaces.reduce(
+            (sum, item) => sum + item.download_mbps,
+            0
+          );
+
+          const newPoint = {
+            time: new Date().toLocaleTimeString(),
+            upload: Number(upload.toFixed(3)),
+            download: Number(download.toFixed(3)),
+          };
+
+          setHistory((previous) =>
+            [...previous, newPoint].slice(-20)
+          );
         }
       } catch {
         if (active) {
@@ -66,6 +110,9 @@ function LiveMonitoring() {
     0
   );
 
+  const chartCard =
+    "rounded-xl border border-[var(--border)] bg-[var(--bg-card)] p-6";
+
   return (
     <div className="space-y-6">
 
@@ -80,12 +127,18 @@ function LiveMonitoring() {
       </div>
 
       <div className="flex items-center gap-2 text-sm">
-        <span className={`h-2 w-2 rounded-full ${
-          error ? "bg-red-400" : data ? "bg-green-600" : "bg-yellow-600"
-        }`} />
+        <span
+          className={`h-2 w-2 rounded-full ${
+            error ? "bg-red-400" : data ? "bg-green-600" : "bg-yellow-600"
+          }`}
+        />
 
         <span className="text-slate-400">
-          {error ? "Connection Error" : data ? "Monitoring Active" : "Connecting..."}
+          {error
+            ? "Connection Error"
+            : data
+              ? "Monitoring Active"
+              : "Connecting..."}
         </span>
 
         <span className="text-slate-600 ml-auto">
@@ -109,7 +162,7 @@ function LiveMonitoring() {
         <>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
 
-            <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-card)] p-6">
+            <div className={chartCard}>
               <p className="text-sm text-slate-400">
                 Total Download Speed
               </p>
@@ -120,7 +173,7 @@ function LiveMonitoring() {
               </h2>
             </div>
 
-            <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-card)] p-6">
+            <div className={chartCard}>
               <p className="text-sm text-slate-400">
                 Total Upload Speed
               </p>
@@ -133,15 +186,120 @@ function LiveMonitoring() {
 
           </div>
 
-          <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-card)] p-6">
+          {/* Download Bandwidth Chart */}
+          <div className={chartCard}>
+            <h2 className="text-lg font-medium text-slate-200 mb-2">
+              Download Bandwidth
+            </h2>
 
+            <p className="text-xs text-slate-500 mb-5">
+              Incoming traffic · Mbps
+            </p>
+
+            <div className="h-64 w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={history}>
+                  <CartesianGrid
+                    stroke="#273449"
+                    strokeDasharray="3 3"
+                  />
+
+                  <XAxis
+                    dataKey="time"
+                    stroke="#8492a6"
+                    tick={{ fontSize: 11 }}
+                  />
+
+                  <YAxis
+                    stroke="#8492a6"
+                    tick={{ fontSize: 11 }}
+                    width={55}
+                  />
+
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: "#111827",
+                      border: "1px solid #273449",
+                      borderRadius: "8px",
+                      color: "#cbd5e1",
+                    }}
+                  />
+
+                  <Line
+                    type="monotone"
+                    dataKey="download"
+                    name="Download"
+                    stroke="#52647B"
+                    strokeWidth={2}
+                    dot={false}
+                    isAnimationActive={false}
+                  />
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+
+          {/* Upload Bandwidth Chart */}
+          <div className={chartCard}>
+            <h2 className="text-lg font-medium text-slate-200 mb-2">
+              Upload Bandwidth
+            </h2>
+
+            <p className="text-xs text-slate-500 mb-5">
+              Outgoing traffic · Mbps
+            </p>
+
+            <div className="h-64 w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={history}>
+                  <CartesianGrid
+                    stroke="#273449"
+                    strokeDasharray="3 3"
+                  />
+
+                  <XAxis
+                    dataKey="time"
+                    stroke="#8492a6"
+                    tick={{ fontSize: 11 }}
+                  />
+
+                  <YAxis
+                    stroke="#8492a6"
+                    tick={{ fontSize: 11 }}
+                    width={55}
+                  />
+
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: "#111827",
+                      border: "1px solid #273449",
+                      borderRadius: "8px",
+                      color: "#cbd5e1",
+                    }}
+                  />
+
+                  <Line
+                    type="monotone"
+                    dataKey="upload"
+                    name="Upload"
+                    stroke="#655D79"
+                    strokeWidth={2}
+                    dot={false}
+                    isAnimationActive={false}
+                  />
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+
+          {/* Network Interface Table */}
+          <div className={chartCard}>
             <h2 className="text-lg font-medium text-slate-200 mb-5">
               Network Interfaces
             </h2>
 
             <div className="overflow-x-auto">
               <table className="w-full text-sm text-left">
-
                 <thead className="text-slate-500 border-b border-[var(--border)]">
                   <tr>
                     <th className="py-3">Interface</th>
@@ -174,7 +332,13 @@ function LiveMonitoring() {
                         </td>
 
                         <td className="py-4">
-                          <span className={isActive ? "text-green-600" : "text-slate-500"}>
+                          <span
+                            className={
+                              isActive
+                                ? "text-green-600"
+                                : "text-slate-500"
+                            }
+                          >
                             {isActive ? "Active" : "Idle"}
                           </span>
                         </td>
@@ -182,7 +346,6 @@ function LiveMonitoring() {
                     );
                   })}
                 </tbody>
-
               </table>
             </div>
           </div>
