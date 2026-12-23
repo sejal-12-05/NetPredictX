@@ -4,6 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
 
 from app.services.network_monitor import get_network_stats
+from app.services.latency_monitor import get_network_latency
 from app.services.bandwidth_monitor import get_bandwidth_usage
 from app.services.history_service import get_bandwidth_history
 from app.database.connection import get_db
@@ -46,6 +47,9 @@ def health_check():
 def network_stats():
     return get_network_stats()
 
+@app.get("/network/latency")
+def network_latency():
+    return get_network_latency()
 
 @app.get("/network/bandwidth")
 def network_bandwidth(db: Session = Depends(get_db)):
@@ -76,3 +80,5 @@ def network_history(
         "total_records": len(history),
         "measurements": history,
     }
+
+   

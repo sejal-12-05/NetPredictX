@@ -30,11 +30,20 @@ interface BandwidthHistory {
   download: number;
 }
 
+interface LatencyResponse {
+  status: string;
+  target: string;
+  latency_ms: number | null;
+}
+
 function LiveMonitoring() {
   const [data, setData] = useState<BandwidthResponse | null>(null);
   const [history, setHistory] = useState<BandwidthHistory[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+
+  const [latency, setLatency] = useState<number | null>(null);
+  const [latencyError, setLatencyError] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -85,9 +94,34 @@ function LiveMonitoring() {
       }
     };
 
-    fetchBandwidth();
+    const fetchLatency = async () => {
+      try {
+        const response = await api.get<LatencyResponse>(
+          "/network/latency"
+        );
 
-    const interval = window.setInterval(fetchBandwidth, 3000);
+        if (active) {
+          setLatency(response.data.latency_ms);
+          setLatencyError(
+            response.data.status === "timeout"
+              ? "Ping request timed out."
+              : ""
+          );
+        }
+      } catch {
+        if (active) {
+          setLatencyError("Unable to retrieve latency.");
+        }
+      }
+    };
+
+    fetchBandwidth();
+    fetchLatency();
+
+    const interval = window.setInterval(() => {
+      fetchBandwidth();
+      fetchLatency();
+    }, 3000);
 
     return () => {
       active = false;
@@ -122,7 +156,7 @@ function LiveMonitoring() {
         </h1>
 
         <p className="text-sm text-slate-500 mt-2">
-          Monitor real-time network bandwidth across system interfaces.
+          Monitor real-time network bandwidth and latency across your system.
         </p>
       </div>
 
@@ -160,8 +194,10 @@ function LiveMonitoring() {
 
       {data && (
         <>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          {/* Network Metric Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
 
+            {/* Download Speed */}
             <div className={chartCard}>
               <p className="text-sm text-slate-400">
                 Total Download Speed
@@ -173,6 +209,7 @@ function LiveMonitoring() {
               </h2>
             </div>
 
+            {/* Upload Speed */}
             <div className={chartCard}>
               <p className="text-sm text-slate-400">
                 Total Upload Speed
@@ -182,6 +219,28 @@ function LiveMonitoring() {
                 {totalUpload.toFixed(3)}
                 <span className="text-sm text-slate-500 ml-2">Mbps</span>
               </h2>
+            </div>
+
+            {/* Network Latency */}
+            <div className={chartCard}>
+              <p className="text-sm text-slate-400">
+                Network Latency
+              </p>
+
+              <h2 className="text-3xl font-semibold text-slate-200 mt-3">
+                {latency !== null ? latency : "--"}
+                <span className="text-sm text-slate-500 ml-2">ms</span>
+              </h2>
+
+              <p className="text-xs text-slate-500 mt-2">
+                Target: 1.1.1.1
+              </p>
+
+              {latencyError && (
+                <p className="text-xs text-red-400 mt-2">
+                  {latencyError}
+                </p>
+              )}
             </div>
 
           </div>
